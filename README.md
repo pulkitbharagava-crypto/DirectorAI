@@ -1,78 +1,211 @@
-# DirectorAI — Story Analysis & 2D Previsualization
+# DirectorAI 🎬
+### From written stories to visual direction.
 
-DirectorAI turns a story or screenplay into a structured scene-by-scene and shot-by-shot directing breakdown, then renders a lightweight 2D preview of the selected shot.
+**What if a screenplay could become more than just text?**
 
-## What this version includes
+DirectorAI is an AI-powered screenplay analysis and 2D previsualization tool built to explore a better way of translating written stories into structured visual plans.
 
-- Gemini-powered story analysis and formatted screenplay output.
-- Scene, character, dialogue, action, object and shot breakdown.
-- Shot-level controls for shot type, camera angle and camera movement.
-- Scene-level location, time and atmosphere controls.
-- A Canvas-based 2D previsualization renderer with generic environments, characters, props, stairs, doors, furniture, trees and vehicles.
-- Play, reset and browser-based WebM recording of the current shot.
-- Existing Supabase authentication files retained.
+A screenplay describes characters, dialogue, environments, actions and events. But turning those descriptions into individual shots, camera decisions and visual sequences requires another layer of interpretation.
 
-## Requirements
+DirectorAI aims to bridge that gap.
 
-- Python 3.10 or newer (3.11/3.12 recommended).
-- A Gemini API key.
-- Current Chrome or Edge for the WebM preview recording feature.
+Instead of treating a screenplay as plain text, it analyses the story and breaks it down into elements that can be used for visual pre-production.
 
-## Backend setup (Windows PowerShell)
+---
 
-Open a terminal in the `DirectorAI/backend` folder:
+## 🎯 The Problem
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item .env.example .env
-notepad .env
+A written story is only the beginning of filmmaking.
+
+Before production, creators need to understand:
+- What happens in each scene?
+- Which characters are present?
+- What objects and environmental elements matter?
+- How should each action be visually presented?
+- Which shot type, camera angle or movement communicates the moment effectively?
+
+Planning these details manually can be time-consuming.
+
+**DirectorAI explores how AI can assist creators in moving from screenplay understanding to structured shot planning and visual previsualization.**
+
+---
+
+## ✨ Core Features
+
+| Feature | Description |
+|---|---|
+| AI Screenplay Analysis | Analyses written stories using Google Gemini. |
+| Character Identification | Extracts characters and their descriptions. |
+| Scene Breakdown | Organizes stories into individual scenes. |
+| Dialogue Extraction | Identifies character dialogue. |
+| Object & Action Recognition | Extracts relevant objects and actions. |
+| Shot Planning | Breaks scenes into individual shots. |
+| Camera Direction | Identifies shot types, angles and camera movements. |
+| 2D Previsualization | Demonstrates planned scenes through a browser-based visual interface. |
+| Interactive Properties | Allows inspection and editing of available scene and shot properties. |
+
+---
+
+## ⚙️ How It Works
+
+```text
+       WRITTEN SCREENPLAY
+               |
+               ▼
+       FASTAPI BACKEND
+               |
+               ▼
+       GOOGLE GEMINI API
+               |
+               ▼
+       STORY UNDERSTANDING
+               |
+       ┌───────┼────────┐
+       ▼       ▼        ▼
+   Characters Scenes  Dialogue
+       ▼       ▼        ▼
+   Objects   Actions   Shots
+               |
+               ▼
+       STRUCTURED ANALYSIS
+               |
+               ▼
+       2D PREVISUALIZATION
+               |
+               ▼
+        VISUAL SHOT PLAN
 ```
 
-Put your own Gemini key after `GEMINI_API_KEY=` in `.env`, save, and close Notepad. Do not share this file or upload it to GitHub.
+1. Enter a screenplay or written story.
+2. The backend sends it to Google Gemini for analysis.
+3. Gemini interprets the story and returns structured information.
+4. DirectorAI organizes the information into characters, scenes, actions, objects, dialogue and shots.
+5. The frontend presents the analysis and demonstrates the planned scenes through a 2D interface.
 
-Start the backend:
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend development |
+| FastAPI | API development and backend services |
+| Google Gemini API | AI-powered screenplay understanding |
+| JavaScript | Frontend logic and interactions |
+| HTML5 | Application structure |
+| CSS3 | Interface design |
+| Canvas API | 2D scene rendering |
+| Supabase | User authentication |
+
+---
+
+## 📁 Project Structure
+
+```text
+DirectorAI/
+│
+├── backend/
+│   ├── main.py
+│   ├── requirements.txt
+│   └── .env.example
+│
+├── frontend/
+│   ├── index.html
+│   ├── login.html
+│   ├── css/
+│   │   ├── auth.css
+│   │   └── style.css
+│   └── js/
+│       ├── auth.js
+│       ├── supabase-config.js
+│       └── app.js
+│
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python 3.10+
+- Google Gemini API key
+- Supabase project
+- Modern web browser
+- Local development server
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/pulkitbhargava-crypto/DirectorAI.git
+cd DirectorAI
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
 
 ```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file inside the `backend` directory using `.env.example` as a reference.
+
+Add your Gemini API key and any other required backend configuration.
+
+**Never upload API keys, passwords or private credentials to GitHub.**
+
+### 5. Configure Supabase
+
+Create a Supabase project and configure the frontend with your own project URL and publishable key.
+
+Configure the authentication redirect URLs for your local development environment.
+
+Never expose the Supabase service-role key in frontend code.
+
+### 6. Run the backend
+
+```powershell
+cd backend
 python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Check `http://127.0.0.1:8000/health` in your browser. It should report `gemini_configured: true`.
+### 7. Run the frontend
 
-## Frontend setup
+Open the `frontend` folder using a local development server such as VS Code Live Server.
 
-Keep the backend terminal running. Open a second terminal in the project folder and run:
+Launch:
 
-```powershell
-cd Frontend
-py -m http.server 5500
+```text
+login.html
 ```
 
-Open `http://127.0.0.1:5500`.
+Ensure the frontend API configuration points to your running backend.
 
-If your Supabase authentication setup is enabled, use the existing login page and your configured Supabase project. The current `supabase-config.js` is retained from the supplied project.
+---
 
-## How to use
+---
 
-1. Enter a story or screenplay in the left panel.
-2. Click **Analyze Story & Build Shots**.
-3. Wait for Gemini to return the scene and shot breakdown.
-4. Choose a scene and shot above the preview.
-5. Inspect and edit the selected shot's properties on the right.
-6. Press Play to animate the 2D preview.
-7. Use **Download preview** to record the current shot as a WebM file (up to 15 seconds per export).
+## 🤝 Feedback & Collaboration
 
-## Important limitations
+Suggestions, feedback and discussions around AI-assisted filmmaking, screenwriting and pre-production workflows are welcome.
 
-- This is a 2D previsualization prototype, not a photorealistic video generator or editable 3D scene editor.
-- The renderer uses reusable procedural drawings. It does not create a unique illustration for every possible object/action. Unknown objects use a generic prop fallback; complex actions are represented approximately.
-- Editing shot type and camera movement updates the written shot metadata and visual camera indicator; it is not a physically accurate virtual camera system.
-- Download exports the current 2D canvas preview to WebM, not MP4, and browser support varies.
-- Wan2.2 video generation is intentionally not included in this prototype.
-- Gemini output can vary. Review the generated breakdown and edit the shot properties when needed.
+If you find the idea interesting, feel free to explore the repository and share your thoughts.
 
-## Security
+---
 
-Never commit `.env`, API keys, service-role keys or passwords. The Gemini key belongs only in `backend/.env` on your machine.
+**Created by Pulkit Bhargava**
