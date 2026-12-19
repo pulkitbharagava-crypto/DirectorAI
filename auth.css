@@ -1,0 +1,145 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #101014;
+    color: #f5f5f5;
+    font-family: Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 430px;
+}
+
+.auth-brand {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.auth-brand h1 {
+    font-size: 38px;
+    letter-spacing: -1px;
+}
+
+.auth-brand h1 span {
+    color: #d64a4a;
+}
+
+.auth-brand p {
+    color: #92929b;
+    margin-top: 10px;
+}
+
+.auth-card {
+    background: #1b1b22;
+    border: 1px solid #303039;
+    border-radius: 15px;
+    padding: 30px;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.auth-tabs button {
+    flex: 1;
+    padding: 12px;
+    background: #272730;
+    color: #aaa;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.auth-tabs button.active {
+    background: #a83232;
+    color: white;
+}
+
+.auth-card h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #999;
+    margin-bottom: 25px;
+}
+
+.auth-card label {
+    display: block;
+    margin: 18px 0 8px;
+    font-size: 14px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 13px;
+    background: #111116;
+    color: white;
+    border: 1px solid #393943;
+    border-radius: 7px;
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: #d64a4a;
+}
+
+#submitButton {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #b63838;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+#submitButton:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.forgot {
+    display: block;
+    margin: 18px auto 0;
+    background: none;
+    border: none;
+    color: #d76b6b;
+    cursor: pointer;
+}
+
+#authMessage {
+    margin-top: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.success {
+    color: #64d99a;
+}
+
+.error {
+    color: #ff7777;
+}
+
+.footer-text {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    margin-top: 25px;
+}
