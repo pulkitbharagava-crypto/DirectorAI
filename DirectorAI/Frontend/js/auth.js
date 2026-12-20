@@ -2,11 +2,19 @@
 (() => {
   "use strict";
 
+  // Hide the document immediately; this works whether the script loads in <head> or at the end of <body>.
+  document.documentElement.style.visibility = "hidden";
+
   const client = window.supabaseClient;
 
   if (!client) {
     console.error("Supabase client not found. Check supabase-config.js");
-    window.authReady = Promise.reject(new Error("Supabase client not initialized."));
+    document.addEventListener("DOMContentLoaded", () => {
+      const page = window.location.pathname.split("/").pop().toLowerCase();
+      const isLoginPage = page === "login.html" || page === "";
+      if (!isLoginPage) window.location.replace("login.html");
+      else document.documentElement.style.visibility = "visible";
+    });
     return;
   }
 
@@ -56,7 +64,6 @@
   });
 
   // Enforce authentication on the app page and keep signed-in users out of login.
-  document.body.style.visibility = "hidden";
   document.addEventListener("DOMContentLoaded", async () => {
     const page = window.location.pathname.split("/").pop().toLowerCase();
     const isLoginPage = page === "login.html" || page === "";
@@ -67,12 +74,12 @@
       } else if (session && isLoginPage) {
         window.location.replace("index.html");
       } else {
-        document.body.style.visibility = "visible";
+        document.documentElement.style.visibility = "visible";
       }
     } catch (error) {
       console.error("Could not verify authentication session:", error);
       if (!isLoginPage) window.location.replace("login.html");
-      else document.body.style.visibility = "visible";
+      else document.documentElement.style.visibility = "visible";
     }
   });
 
