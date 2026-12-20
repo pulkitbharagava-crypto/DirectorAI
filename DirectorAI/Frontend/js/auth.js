@@ -56,6 +56,7 @@
   });
 
   // Enforce authentication on the app page and keep signed-in users out of login.
+  document.body.style.visibility = "hidden";
   document.addEventListener("DOMContentLoaded", async () => {
     const page = window.location.pathname.split("/").pop().toLowerCase();
     const isLoginPage = page === "login.html" || page === "";
@@ -65,10 +66,13 @@
         window.location.replace("login.html");
       } else if (session && isLoginPage) {
         window.location.replace("index.html");
+      } else {
+        document.body.style.visibility = "visible";
       }
     } catch (error) {
       console.error("Could not verify authentication session:", error);
       if (!isLoginPage) window.location.replace("login.html");
+      else document.body.style.visibility = "visible";
     }
   });
 
