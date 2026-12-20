@@ -1,181 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>DirectorAI | Sign In</title>
-
-    <link rel="stylesheet" href="css/auth.css">
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase-config.js"></script>
-    <script src="js/auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DirectorAI | Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
 </head>
-
 <body>
-
 <div class="auth-container">
-
-    <div class="auth-brand">
-        <h1>Director<span>AI</span></h1>
-        <p>Turn your screenplay into a visual experience.</p>
+  <div class="auth-brand">
+    <h1>Director<span>AI</span></h1>
+    <p>Turn your screenplay into a visual experience.</p>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs" role="tablist" aria-label="Account access">
+      <button id="loginTab" class="active" type="button" role="tab" aria-selected="true">Login</button>
+      <button id="registerTab" type="button" role="tab" aria-selected="false">Register</button>
     </div>
-
-    <div class="auth-card">
-
-        <div class="auth-tabs">
-            <button id="loginTab" class="active">Login</button>
-            <button id="registerTab">Register</button>
-        </div>
-
-        <h2 id="formTitle">Welcome back</h2>
-        <p class="subtitle" id="formSubtitle">
-            Sign in to continue directing.
-        </p>
-
-        <form id="authForm">
-
-            <label>Email</label>
-            <input
-                type="email"
-                id="email"
-                placeholder="Enter your email"
-                required
-            >
-
-            <label>Password</label>
-            <input
-                type="password"
-                id="password"
-                placeholder="Enter your password"
-                minlength="8"
-                required
-            >
-
-            <button type="submit" id="submitButton">
-                Sign In
-            </button>
-
-        </form>
-
-        <button id="forgotPassword" class="forgot">
-            Forgot password?
+    <h2 id="formTitle">Welcome back</h2>
+    <p class="subtitle" id="formSubtitle">Sign in to continue directing.</p>
+    <form id="authForm">
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Enter your email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <div class="password-wrap">
+        <input type="password" id="password" placeholder="Enter your password" minlength="8" autocomplete="current-password" required>
+        <button type="button" id="togglePassword" class="password-toggle" aria-label="Show password" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
         </button>
-
-        <p id="authMessage"></p>
-
-    </div>
-
-    <p class="footer-text">
-        Your stories. Your vision. Your direction.
-    </p>
-
+      </div>
+      <button type="submit" id="submitButton">Sign in</button>
+    </form>
+    <button id="forgotPassword" class="forgot" type="button">Forgot password?</button>
+    <p id="authMessage" role="status" aria-live="polite"></p>
+  </div>
 </div>
-
 <script>
-const loginTab = document.getElementById("loginTab");
-const registerTab = document.getElementById("registerTab");
-const authForm = document.getElementById("authForm");
-
-const formTitle = document.getElementById("formTitle");
-const formSubtitle = document.getElementById("formSubtitle");
-const submitButton = document.getElementById("submitButton");
-const authMessage = document.getElementById("authMessage");
-const forgotPassword = document.getElementById("forgotPassword");
-
-let currentMode = "login";
-
-function showMessage(message, type = "") {
-    authMessage.textContent = message;
-    authMessage.className = type;
+const loginTab=document.getElementById("loginTab");
+const registerTab=document.getElementById("registerTab");
+const authForm=document.getElementById("authForm");
+const formTitle=document.getElementById("formTitle");
+const formSubtitle=document.getElementById("formSubtitle");
+const submitButton=document.getElementById("submitButton");
+const authMessage=document.getElementById("authMessage");
+const forgotPassword=document.getElementById("forgotPassword");
+const passwordInput=document.getElementById("password");
+const togglePassword=document.getElementById("togglePassword");
+let currentMode="login";
+function showMessage(message,type=""){authMessage.textContent=message;authMessage.className=type;}
+function setMode(mode){
+ currentMode=mode;showMessage("");
+ loginTab.classList.toggle("active",mode==="login");
+ registerTab.classList.toggle("active",mode==="register");
+ loginTab.setAttribute("aria-selected",String(mode==="login"));
+ registerTab.setAttribute("aria-selected",String(mode==="register"));
+ formTitle.textContent=mode==="login"?"Welcome back":"Create your account";
+ formSubtitle.textContent=mode==="login"?"Sign in to continue directing.":"Create an account to start directing.";
+ submitButton.textContent=mode==="login"?"Sign in":"Create account";
+ passwordInput.autocomplete=mode==="login"?"current-password":"new-password";
+ forgotPassword.style.display=mode==="login"?"block":"none";
 }
-
-function setMode(mode) {
-    currentMode = mode;
-    showMessage("");
-
-    loginTab.classList.toggle("active", mode === "login");
-    registerTab.classList.toggle("active", mode === "register");
-
-    formTitle.textContent =
-        mode === "login" ? "Welcome back" : "Create your account";
-
-    formSubtitle.textContent =
-        mode === "login"
-            ? "Sign in to continue directing."
-            : "Create an account to start directing.";
-
-    submitButton.textContent =
-        mode === "login" ? "Sign In" : "Create Account";
-
-    forgotPassword.style.display =
-        mode === "login" ? "block" : "none";
-}
-
-loginTab.addEventListener("click", () => setMode("login"));
-registerTab.addEventListener("click", () => setMode("register"));
-
-authForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    submitButton.disabled = true;
-    showMessage("Please wait...");
-
-    try {
-        if (currentMode === "register") {
-            const data = await window.registerUser(email, password);
-
-            if (data.session) {
-                window.location.replace("workspace.html");
-            } else {
-                showMessage(
-                    "Registration successful! Check your email to verify your account.",
-                    "success"
-                );
-            }
-
-        } else {
-            await window.loginUser(email, password);
-
-            showMessage("Login successful!", "success");
-
-            window.location.replace("workspace.html");
-        }
-
-    } catch (error) {
-        showMessage(error.message, "error");
-    } finally {
-        submitButton.disabled = false;
-    }
+loginTab.addEventListener("click",()=>setMode("login"));
+registerTab.addEventListener("click",()=>setMode("register"));
+togglePassword.addEventListener("click",()=>{
+ const show=passwordInput.type==="password";
+ passwordInput.type=show?"text":"password";
+ togglePassword.setAttribute("aria-label",show?"Hide password":"Show password");
+ togglePassword.setAttribute("aria-pressed",String(show));
 });
-
-forgotPassword.addEventListener("click", async () => {
-    const email = document.getElementById("email").value.trim();
-
-    if (!email) {
-        showMessage("Enter your email address first.", "error");
-        return;
-    }
-
-    try {
-        await window.resetPassword(email);
-
-        showMessage(
-            "Password reset instructions have been sent to your email.",
-            "success"
-        );
-
-    } catch (error) {
-        showMessage(error.message, "error");
-    }
+authForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const email=document.getElementById("email").value.trim();
+ const password=passwordInput.value;
+ submitButton.disabled=true;showMessage("Please wait...");
+ try{
+  if(currentMode==="register"){
+   const data=await window.registerUser(email,password);
+   if(data.session){window.location.replace("workspace.html");}
+   else{showMessage("Registration successful! Check your email to verify your account.","success");}
+  }else{
+   await window.loginUser(email,password);
+   showMessage("Login successful!","success");
+   window.location.replace("workspace.html");
+  }
+ }catch(error){showMessage(error.message,"error");}
+ finally{submitButton.disabled=false;}
 });
-
-
+forgotPassword.addEventListener("click",async()=>{
+ const email=document.getElementById("email").value.trim();
+ if(!email){showMessage("Enter your email address first.","error");return;}
+ try{await window.resetPassword(email);showMessage("Password reset instructions have been sent to your email.","success");}
+ catch(error){showMessage(error.message,"error");}
+});
 </script>
-
 </body>
 </html>
