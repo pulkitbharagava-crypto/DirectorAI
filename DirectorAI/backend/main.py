@@ -5,10 +5,11 @@ import time
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from google import genai
+import httpx
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
@@ -33,6 +34,26 @@ app.add_middleware(
 )
 
 
+async def require_user(authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Please sign in to use DirectorAI.")
+    supabase_url = os.getenv("SUPABASE_URL")
+    supabase_key = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+    if not supabase_url or not supabase_key:
+        raise HTTPException(status_code=503, detail="Backend authentication is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY on Render.")
+    token = authorization.split(" ", 1)[1].strip()
+    try:
+        async with httpx.AsyncClient(timeout=10) as http:
+            response = await http.get(
+                f"{supabase_url.rstrip('/')}/auth/v1/user",
+                headers={"apikey": supabase_key, "Authorization": f"Bearer {token}"},
+            )
+        if response.status_code != 200:
+            raise HTTPException(status_code=401, detail="Your session is invalid or expired. Please sign in again.")
+    except httpx.HTTPError:
+        raise HTTPException(status_code=503, detail="Could not verify your login right now. Please try again.")
+
+
 class Script(BaseModel):
     screenplay: str = Field(min_length=1, max_length=30000)
     show_subtitles: bool = True
@@ -46,7 +67,7 @@ def health():
     return {"status": "ok", "gemini_configured": client is not None}
 
 @app.post("/analyze")
-def analyze_script(data: Script):
+async def analyze_script(data: Script, _user=Depends(require_user)):
     if client is None:
         raise HTTPException(status_code=503, detail="Gemini API key is missing. Add GEMINI_API_KEY to backend/.env and restart the backend.")
     screenplay = data.screenplay.strip()
