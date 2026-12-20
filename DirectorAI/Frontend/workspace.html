@@ -2,28 +2,33 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DirectorAI | Story Studio</title><link rel="stylesheet" href="css/style.css">
+<title>DirectorAI | Story Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="workspace.html"><span class="brand-mark">D</span><span>Director<span class="accent">AI</span></span></a>
-  <div class="topbar-right"><span class="user-label">YOUR STORY STUDIO</span><button id="logoutBtn" class="button button-quiet" type="button">Log out</button></div>
+  <a class="brand" href="workspace.html" aria-label="DirectorAI home"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8V3.5H8M16 3.5h4.5V8M20.5 16v4.5H16M8 20.5H3.5V16" /></svg><span>DirectorAI</span></a>
+  <div class="topbar-right"><button id="logoutBtn" class="logout-link" type="button">Log out</button></div>
 </header>
 <main class="layout">
-  <section class="intro"><div><p class="eyebrow">FROM IDEA TO SCREENPLAY</p><h1>Build your story.</h1><p class="intro-copy">Turn a story idea or rough screenplay into structured scenes, characters, dialogue and directing notes.</p></div><div class="intro-chip">AI STORY WORKSPACE</div></section>
+  <section class="intro"><div><p class="eyebrow">STORY DEVELOPMENT / SCREENPLAY</p><h1>Build your story.</h1><p class="intro-copy">Turn a story idea or rough screenplay into structured scenes, characters, dialogue and directing notes.</p></div></section>
   <div class="columns">
     <section class="panel script-panel">
-      <div class="panel-head"><div><p class="eyebrow">01 / YOUR INPUT</p><h2>Story or screenplay</h2></div><span class="muted" id="wordCount">0 words</span></div>
+      <div class="panel-head"><div><p class="eyebrow">01 / INPUT</p><h2>Story or screenplay</h2></div><span class="muted" id="wordCount">0 words</span></div>
       <textarea id="scriptInput" placeholder="Write or paste your story here…&#10;&#10;Example: Maya enters an abandoned house at night. She hears a noise behind a locked door."></textarea>
-      <div class="input-actions"><button id="clearBtn" class="button button-quiet" type="button">Clear</button><button id="generateBtn" class="button button-primary" type="button">✦ Analyse my story</button></div>
+      <div class="sample-scene-wrap"><button id="sampleSceneBtn" class="sample-link" type="button">＋ Try sample scene</button><span class="sample-caption">A short Maya scene to explore the workflow</span></div>
+      <div class="input-actions"><button id="clearBtn" class="button button-quiet" type="button">Clear</button><button id="generateBtn" class="button button-primary" type="button">Analyze my story</button></div>
       <div class="character-section">
-        <div class="section-head"><div><p class="eyebrow">YOUR CAST</p><h3>Characters</h3></div><button id="addCharacterBtn" class="button button-outline" type="button">＋ Add character</button></div>
-        <div id="characterList" class="character-list"><p class="empty-note">Add characters here, or analyse a story to extract them.</p></div>
+        <div class="section-head"><div><p class="eyebrow">CAST</p><h3>Characters</h3></div><button id="addCharacterBtn" class="button button-outline" type="button">＋ Add character</button></div>
+        <div id="characterList" class="character-list"><p class="empty-note">Add characters here, or analyze a story to extract them.</p></div>
       </div>
     </section>
     <section class="panel results-panel">
-      <div class="panel-head"><div><p class="eyebrow">02 / AI BREAKDOWN</p><h2>Story blueprint</h2></div><span id="sceneStatus" class="status-pill">Ready</span></div>
-      <div id="analysisPanel" class="analysis-panel"><div class="empty-state"><div class="empty-icon">✧</div><h3>Your story, structured.</h3><p>Analyse your story to see its logline, character list, scene breakdown, dialogue and shot suggestions here.</p></div></div>
+      <div class="panel-head"><div><p class="eyebrow">02 / STORY BREAKDOWN</p><h2>Story blueprint</h2></div><span id="sceneStatus" class="status-pill">Ready</span></div>
+      <div id="analysisPanel" class="analysis-panel"><div class="empty-state"><h3>No scene breakdown yet</h3><p>Scene beats, characters, dialogue, and shot suggestions will appear here.</p></div></div>
     </section>
   </div>
   <section class="panel properties-panel"><div class="panel-head"><div><p class="eyebrow">03 / PRODUCTION NOTES</p><h2>Scene &amp; shot properties</h2></div></div><div id="dynamicProperties" class="properties-grid"><p class="empty-note">Your editable scene and shot details will appear after analysis.</p></div></section>
