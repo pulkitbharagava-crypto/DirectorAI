@@ -130,7 +130,7 @@ authForm.addEventListener("submit", async (event) => {
             const data = await window.registerUser(email, password);
 
             if (data.session) {
-                window.location.replace("index.html");
+                window.location.replace("workspace.html");
             } else {
                 showMessage(
                     "Registration successful! Check your email to verify your account.",
@@ -143,7 +143,7 @@ authForm.addEventListener("submit", async (event) => {
 
             showMessage("Login successful!", "success");
 
-            window.location.replace("index.html");
+            window.location.replace("workspace.html");
         }
 
     } catch (error) {
