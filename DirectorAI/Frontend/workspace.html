@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DirectorAI | Workspace</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <span class="logo-icon">D</span>
+        <span>Director<span class="highlight">AI</span></span>
+    </div>
+
+    <div class="project-name">AI Story Analysis &amp; 2D Previsualization</div>
+
+    <div class="nav-actions">
+        <span class="status">Prototype</span>
+    </div>
+
+</header>
+
+
+<main class="workspace">
+
+    <!-- LEFT PANEL -->
+
+    <section class="script-panel">
+
+        <div class="panel-heading">
+            <h2>Story / Screenplay</h2>
+            <span class="small-label">EDITOR</span>
+        </div>
+        <textarea id="scriptInput">INT. ABANDONED HOUSE - NIGHT
+
+INT. OLD HOUSE - NIGHT
+
+MAYA enters the quiet hallway. She notices a staircase leading to the upper floor, a wooden door at the end of the corridor, and a phone lying on a small table.
+
+MAYA slowly climbs the stairs. A loud noise comes from behind the wooden door.
+
+MAYA:
+Hello? Is someone there?
+
+The door suddenly opens. Maya steps back in fear as a shadow moves across the wall.</textarea>
+
+        <div class="script-footer">
+
+            <span id="wordCount">0 words</span>
+
+            <button id="clearBtn" class="text-btn">
+                Clear script
+            </button>
+
+        </div>
+
+        <button id="generateBtn" class="generate-btn">
+            ✦ Analyze Story &amp; Build Shots
+        </button>
+
+        <div class="character-management">
+
+            <div class="section-title">
+                <h3>Characters</h3>
+
+                <button id="addCharacterBtn" class="add-btn">
+                    + Add
+                </button>
+            </div>
+
+            <div id="characterList"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CENTRE PANEL -->
+
+    <section class="preview-panel">
+
+        <div class="panel-heading">
+
+            <h2>2D Shot Previsualization</h2>
+
+            <div class="resolution-control">
+
+                <span class="small-label">RESOLUTION</span>
+
+                <select id="resolutionSelect">
+                    <option value="1280x720">HD 720p</option>
+                    <option value="1920x1080" selected>Full HD 1080p</option>
+                    <option value="2560x1440">QHD 1440p</option>
+                    <option value="3840x2160">4K UHD</option>
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <div class="scene-container">
+
+            <div class="scene-top">
+                <div id="analysisPanel"></div>
+
+                <span>SCENE 01</span>
+
+                <span id="resolutionLabel">
+                    1920 × 1080
+                </span>
+
+            </div>
+
+            <canvas id="sceneCanvas" width="1920" height="1080">
+            </canvas>
+
+
+            <div class="scene-overlay" id="sceneStatus">
+                READY TO GENERATE
+            </div>
+
+        </div>
+
+
+        <div class="shot-navigation">
+            <label for="sceneSelect">Scene</label>
+            <select id="sceneSelect"><option>Analyze a story first</option></select>
+            <label for="shotSelect">Shot</label>
+            <select id="shotSelect"><option>Select a scene first</option></select>
+        </div>
+        <div class="playback-controls">
+            <button id="playBtn" type="button">▶ Play</button>
+            <button id="resetBtn" type="button">↺ Reset</button>
+            <button id="downloadBtn" type="button">↓ Download preview</button>
+        </div>
+        <p class="export-note">Exports the current 2D shot preview as a WebM video (browser support required).</p>
+
+
+        <div class="timeline">
+
+            <div class="timeline-heading">
+                <span>Timeline</span>
+                <span>00:00 / 00:30</span>
+            </div>
+
+            <div class="timeline-track">
+                <div class="timeline-progress"></div>
+            </div>
+
+            <div class="timeline-labels">
+                <span>00:00</span>
+                <span>00:15</span>
+                <span>00:30</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT PANEL -->
+
+    <section class="properties-panel">
+
+        <div class="panel-heading">
+            <h2>Properties</h2>
+        </div>
+
+        <div class="property-section">
+
+            <h3>CHARACTERS</h3>
+
+            <div id="dynamicProperties">
+                <p class="empty-message">Analyze a story to inspect its shots.</p>
+            </div>
+
+        </div>
+
+
+        <div class="property-section">
+            <p class="empty-message">Select a scene or shot to edit its directing properties.</p>
+            <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- ADD CHARACTER MODAL -->
+
+<div class="modal hidden" id="characterModal">
+
+    <div class="modal-content">
+
+        <h2>Add Character</h2>
+
+        <form id="characterForm">
+
+            <label>Character Name</label>
+
+            <input type="text" id="characterName"
+                placeholder="e.g. Alex" required>
+
+            <label>Character Role</label>
+
+            <input type="text" id="characterRole"
+                placeholder="e.g. Main Character" required>
+
+            <label>Description</label>
+
+            <textarea id="characterDescription"
+                placeholder="Describe the character..." required></textarea>
+
+            <label>Appearance</label>
+
+            <input type="text" id="characterAppearance"
+                placeholder="e.g. Black jacket, brown hair">
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancelCharacter"
+                    class="secondary-btn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-btn">
+                    Add Character
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+
+
+</body>
+</html>
