@@ -1,26 +1,25 @@
-# DirectorAI — Story Analysis & 2D Previsualization
+# DirectorAI — Screenplay Intelligence
 
-DirectorAI turns a story or screenplay into a structured scene-by-scene and shot-by-shot directing breakdown, then renders a lightweight 2D preview of the selected shot.
+DirectorAI turns a story or screenplay into a structured screenplay and scene-by-scene, shot-by-shot production breakdown. The current product focus is screenplay intelligence and editable directing/production properties; the legacy 2D animation preview is being retired.
 
-## What this version includes
+## Current workflow
 
-- Gemini-powered story analysis and formatted screenplay output.
-- Scene, character, dialogue, action, object and shot breakdown.
-- Shot-level controls for shot type, camera angle and camera movement.
-- Scene-level location, time and atmosphere controls.
-- A Canvas-based 2D previsualization renderer with generic environments, characters, props, stairs, doors, furniture, trees and vehicles.
-- Play, reset and browser-based WebM recording of the current shot.
-- Existing Supabase authentication files retained.
+1. Sign in or create an account through the Supabase login page.
+2. Enter a story or screenplay.
+3. Run Gemini-powered analysis.
+4. Review the formatted screenplay, character breakdown, scenes, actions, dialogue and suggested shots.
+5. Select a scene and shot, then edit shot type, camera angle, camera movement, description, location, time, atmosphere and lighting.
+6. Add character details where needed.
 
 ## Requirements
 
 - Python 3.10 or newer (3.11/3.12 recommended).
 - A Gemini API key.
-- Current Chrome or Edge for the WebM preview recording feature.
+- A Supabase project for authentication.
 
 ## Backend setup (Windows PowerShell)
 
-Open a terminal in the `DirectorAI/backend` folder:
+Open a terminal in `DirectorAI/backend`:
 
 ```powershell
 py -m venv .venv
@@ -31,48 +30,40 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-Put your own Gemini key after `GEMINI_API_KEY=` in `.env`, save, and close Notepad. Do not share this file or upload it to GitHub.
+Add your key as `GEMINI_API_KEY=` in `.env`. Never commit this file or expose the key.
 
-Start the backend:
+Start the API:
 
 ```powershell
 python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Check `http://127.0.0.1:8000/health` in your browser. It should report `gemini_configured: true`.
+Check `http://127.0.0.1:8000/health`.
 
 ## Frontend setup
 
-Keep the backend terminal running. Open a second terminal in the project folder and run:
+From the `DirectorAI/Frontend` directory:
 
 ```powershell
-cd Frontend
 py -m http.server 5500
 ```
 
-Open `http://127.0.0.1:5500`.
+Open `http://127.0.0.1:5500/login.html`. Configure the Supabase project in `js/supabase-config.js` for your own deployment.
 
-If your Supabase authentication setup is enabled, use the existing login page and your configured Supabase project. The current `supabase-config.js` is retained from the supplied project.
+## Authentication and deployment notes
 
-## How to use
+- The app page checks for a valid Supabase session and redirects unauthenticated visitors to `login.html`.
+- Signed-in users visiting the login page are redirected to `index.html`.
+- The frontend is a static site. Configure your hosting provider's root route to serve `login.html` if you want the login form to be the first page at the domain root.
+- The Supabase publishable/anon key may be used in browser code; never place a service-role key in frontend files.
+- The current route guard is a frontend navigation control. Protect sensitive backend data and operations with server-side authentication and authorization as well; hiding a page is not a security boundary.
 
-1. Enter a story or screenplay in the left panel.
-2. Click **Analyze Story & Build Shots**.
-3. Wait for Gemini to return the scene and shot breakdown.
-4. Choose a scene and shot above the preview.
-5. Inspect and edit the selected shot's properties on the right.
-6. Press Play to animate the 2D preview.
-7. Use **Download preview** to record the current shot as a WebM file (up to 15 seconds per export).
+## Current limitations
 
-## Important limitations
-
-- This is a 2D previsualization prototype, not a photorealistic video generator or editable 3D scene editor.
-- The renderer uses reusable procedural drawings. It does not create a unique illustration for every possible object/action. Unknown objects use a generic prop fallback; complex actions are represented approximately.
-- Editing shot type and camera movement updates the written shot metadata and visual camera indicator; it is not a physically accurate virtual camera system.
-- Download exports the current 2D canvas preview to WebM, not MP4, and browser support varies.
-- Wan2.2 video generation is intentionally not included in this prototype.
-- Gemini output can vary. Review the generated breakdown and edit the shot properties when needed.
+- The application currently generates and edits a structured screenplay/production breakdown; it does not render a finished video.
+- The 2D/Phaser animation and browser WebM preview workflow is no longer part of the primary UI.
+- Review AI-generated scenes, dialogue and shot suggestions for accuracy before using them in production.
 
 ## Security
 
-Never commit `.env`, API keys, service-role keys or passwords. The Gemini key belongs only in `backend/.env` on your machine.
+Never commit `.env`, API keys, service-role keys or passwords. Keep the Gemini API key on the backend only.
