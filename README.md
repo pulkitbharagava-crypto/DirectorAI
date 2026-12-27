@@ -6,7 +6,7 @@ DirectorAI turns a written story or screenplay into a structured creative bluepr
 
 ## Current features
 
-- Email sign-in and registration with Supabase.
+- Email sign-in, registration and anonymous guest sessions with Supabase.
 - Gemini-powered story analysis.
 - Character extraction, plus the ability to add, edit and remove characters.
 - Scene-by-scene story breakdown, including dialogue and actions.
@@ -43,7 +43,7 @@ DirectorAI/
 1. Install Python 3.10 or newer.
 2. In `DirectorAI/backend`, create and activate a virtual environment.
 3. Install dependencies with `pip install -r requirements.txt`.
-4. Create `.env` in `DirectorAI/backend` and add your `GEMINI_API_KEY`.
+4. Create `.env` in `DirectorAI/backend` and add `GEMINI_API_KEY`, `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
 5. Start the API from that folder:
 
    ```bash
@@ -61,7 +61,9 @@ DirectorAI is a story-development and screenplay-planning prototype. It does **n
 
 - Keep the Gemini API key in the backend environment, never in frontend code or Git.
 - The browser uses a Supabase publishable key; configure Supabase access policies appropriately.
-- Frontend login controls the normal workspace experience. The analysis API currently needs server-side Supabase token validation before it can be considered restricted to signed-in users.
+- The analysis API verifies Supabase bearer tokens server-side and accepts anonymous Supabase guest sessions. Enable anonymous sign-ins in Supabase Authentication; configure CAPTCHA for public guest access.
+- The backend redacts email addresses, Indian phone numbers, Aadhaar-shaped numbers and PAN-shaped identifiers before sending stories to Gemini. This is limited pattern-based redaction, not comprehensive DLP; avoid entering real sensitive information.
+- SlowAPI limits analysis to 4 requests per minute per client IP. The default in-memory store is per process; configure trusted proxy IP handling and shared Redis-backed limits for multi-instance production deployments.
 
 ## Deployment
 
