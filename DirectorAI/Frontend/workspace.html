@@ -11,7 +11,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="workspace.html" aria-label="DirectorAI home"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8V3.5H8M16 3.5h4.5V8M20.5 16v4.5H16M8 20.5H3.5V16" /></svg><span>DirectorAI</span></a>
-  <div class="topbar-right"><button id="logoutBtn" class="logout-link" type="button">Log out</button></div>
+  <div class="topbar-right"><span id="guestLabel" hidden>Guest</span><button id="logoutBtn" class="logout-link" type="button">Log out</button></div>
 </header>
 <main class="layout">
   <section class="intro"><div><p class="eyebrow">STORY DEVELOPMENT / SCREENPLAY</p><h1>Build your story.</h1><p class="intro-copy">Turn a story idea or rough screenplay into structured scenes, characters, dialogue and directing notes.</p></div></section>
@@ -43,5 +43,5 @@
  <div class="modal-actions"><button id="cancelCharacter" class="button button-quiet" type="button">Cancel</button><button class="button button-primary" type="submit">Save character</button></div>
  </form></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/auth.js"></script><script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js"></script><script src="js/auth.js"></script><script src="js/app.js"></script><script>window.authReady?.then(s=>{if(s?.user?.is_anonymous)document.getElementById("guestLabel").hidden=false;});</script>
 </body></html>
