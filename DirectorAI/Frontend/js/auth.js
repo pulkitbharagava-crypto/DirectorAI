@@ -9,16 +9,16 @@ if (!client) {
   console.error("Supabase client not found. Check supabase-config.js");
   window.authReady = Promise.reject(new Error("Supabase client not initialized."));
 } else {
-  window.registerUser = async (email, password) => {
+  window.registerUser = async (email, password, captchaToken) => {
     const { data, error } = await client.auth.signUp({
       email, password,
-      options: { emailRedirectTo: new URL("workspace.html", window.location.href).href }
+      options: { captchaToken, emailRedirectTo: new URL("workspace.html", window.location.href).href }
     });
     if (error) throw error;
     return data;
   };
-  window.loginGuest = async () => {
-    const { data, error } = await client.auth.signInAnonymously();
+  window.loginGuest = async (captchaToken) => {
+    const { data, error } = await client.auth.signInAnonymously({ options: { captchaToken } });
     if (error) throw error;
     return data;
   };
@@ -43,9 +43,9 @@ if (!client) {
     if (error) throw error;
     return data.user;
   };
-  window.resetPassword = async (email) => {
+  window.resetPassword = async (email, captchaToken) => {
     const { data, error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: new URL("login.html", window.location.href).href
+      captchaToken, redirectTo: new URL("login.html", window.location.href).href
     });
     if (error) throw error;
     return data;
