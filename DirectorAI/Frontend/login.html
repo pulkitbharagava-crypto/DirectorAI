@@ -37,6 +37,7 @@
       </div>
       <button type="submit" id="submitButton">Sign in</button>
     </form>
+    <div id="turnstileWidget" style="margin:16px 0"></div>
     <button id="guestButton" type="button">Continue as guest</button>
     <button id="forgotPassword" class="forgot" type="button">Forgot password?</button>
     <p id="authMessage" role="status" aria-live="polite"></p>
@@ -44,7 +45,11 @@
 </div>
 <script>
 const guestButton=document.getElementById("guestButton");
-guestButton.addEventListener("click",async()=>{guestButton.disabled=true;showMessage("Starting guest session...");try{await window.loginGuest();window.location.replace("workspace.html");}catch(error){showMessage(error.message,"error");guestButton.disabled=false;}});
+let captchaWidget=null;
+window.initTurnstile=()=>{captchaWidget=window.turnstile.render("#turnstileWidget",{sitekey:"0x4AAAAAAHEdTUxtqhnxZqbJ",callback:()=>{}, "expired-callback":()=>{}, "error-callback":()=>{showMessage("Security check failed. Please retry.","error");}});};
+function getCaptcha(){const token=captchaWidget===null?"":window.turnstile.getResponse(captchaWidget);if(!token)throw new Error("Please complete the security check and try again.");return token;}
+function resetCaptcha(){if(captchaWidget!==null)window.turnstile.reset(captchaWidget);}
+guestButton.addEventListener("click",async()=>{guestButton.disabled=true;showMessage("Starting guest session...");try{await window.loginGuest(getCaptcha());window.location.replace("workspace.html");}catch(error){showMessage(error.message,"error");guestButton.disabled=false;}finally{resetCaptcha();}});
 const loginTab=document.getElementById("loginTab");
 const registerTab=document.getElementById("registerTab");
 const authForm=document.getElementById("authForm");
@@ -84,7 +89,7 @@ authForm.addEventListener("submit",async event=>{
  submitButton.disabled=true;showMessage("Please wait...");
  try{
   if(currentMode==="register"){
-   const data=await window.registerUser(email,password);
+   const data=await window.registerUser(email,password,getCaptcha());
    if(data.session){window.location.replace("workspace.html");}
    else{showMessage("Registration successful! Check your email to verify your account.","success");}
   }else{
@@ -93,14 +98,16 @@ authForm.addEventListener("submit",async event=>{
    window.location.replace("workspace.html");
   }
  }catch(error){showMessage(error.message,"error");}
- finally{submitButton.disabled=false;}
+ finally{submitButton.disabled=false;resetCaptcha();}
 });
 forgotPassword.addEventListener("click",async()=>{
  const email=document.getElementById("email").value.trim();
  if(!email){showMessage("Enter your email address first.","error");return;}
- try{await window.resetPassword(email);showMessage("Password reset instructions have been sent to your email.","success");}
+ try{await window.resetPassword(email,getCaptcha());showMessage("Password reset instructions have been sent to your email.","success");}
  catch(error){showMessage(error.message,"error");}
+ finally{resetCaptcha();}
 });
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=initTurnstile&render=explicit" async defer></script>
 </body>
 </html>
