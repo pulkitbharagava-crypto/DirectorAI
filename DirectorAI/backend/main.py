@@ -1,11 +1,17 @@
 import json
 import logging
 import os
+import re
+import httpx
 import time
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Depends
+from fastapi.security import HTTPBearer
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from google import genai
@@ -17,6 +23,42 @@ logger = logging.getLogger("directorai")
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key else None
 app = FastAPI(title="DirectorAI Story Analysis API", version="1.0.0")
+
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+bearer = HTTPBearer(auto_error=False)
+def verify_token(credentials=Depends(bearer)):
+    url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    key = os.getenv("SUPABASE_ANON_KEY", "")
+    if not url or not key:
+        raise HTTPException(503, "Supabase authentication not configured.")
+    if not credentials:
+        raise HTTPException(401, "Sign in or continue as guest.")
+    try:
+        response = httpx.get(url + "/auth/v1/user", headers={"apikey": key, "Authorization": "Bearer " + credentials.credentials}, timeout=10)
+    except httpx.RequestError:
+        raise HTTPException(503, "Authentication service unavailable.")
+    if response.status_code in (401, 403):
+        raise HTTPException(401, "Invalid or expired session.")
+    if response.status_code != 200:
+        raise HTTPException(503, "Authentication service unavailable.")
+    user = response.json()
+    if not user.get("id"):
+        raise HTTPException(401, "Invalid session.")
+    return user
+
+def redact_pii(text: str) -> str:
+    patterns = [
+        ("EMAIL", r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b"),
+        ("AADHAAR", r"(?<!\d)[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}(?!\d)"),
+        ("PAN", r"\b[A-Z]{5}\d{4}[A-Z]\b"),
+        ("PHONE", r"(?<!\w)(?:\+91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?!\w)"),
+    ]
+    for label, pattern in patterns:
+        text = re.sub(pattern, f"[REDACTED_{label}]", text, flags=re.IGNORECASE if label == "EMAIL" else 0)
+    return text
 
 app.add_middleware(
     CORSMiddleware,
@@ -46,13 +88,15 @@ def health():
     return {"status": "ok", "gemini_configured": client is not None}
 
 @app.post("/analyze")
-def analyze_script(data: Script):
+@limiter.limit("4/minute")
+def analyze_script(request: Request, data: Script, user: dict = Depends(verify_token)):
     if client is None:
         raise HTTPException(status_code=503, detail="Gemini API key is missing. Add GEMINI_API_KEY to backend/.env and restart the backend.")
     screenplay = data.screenplay.strip()
     if not screenplay:
         raise HTTPException(status_code=400, detail="Please enter a story or screenplay.")
 
+    screenplay = redact_pii(screenplay)
     prompt = f'''You are DirectorAI, a professional story analyst, film director and 2D previsualization planner.
 Analyze the user's story and create a faithful, detailed, chronological scene-by-scene and shot-by-shot breakdown.
 
@@ -148,4 +192,4 @@ STORY / SCREENPLAY:
                 raise HTTPException(status_code=429, detail="Gemini quota or rate limit reached. Try again later.")
             if str(code) == "503":
                 raise HTTPException(status_code=503, detail="Gemini is temporarily unavailable. Try again shortly.")
-            raise HTTPException(status_code=500, detail=f"Analysis failed: {str(exc)[:300]}")
+            raise HTTPException(status_code=500, detail="Analysis failed. Please try again.")
