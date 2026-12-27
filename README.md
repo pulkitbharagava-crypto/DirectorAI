@@ -1,72 +1,42 @@
 # DirectorAI
 
-**AI-assisted story development and screenplay breakdown.**
+I’m building DirectorAI to turn a screenplay into something you can actually plan and direct. Paste a story, get a scene-by-scene breakdown, and start figuring out how you want to shoot it.
 
-DirectorAI turns a written story or screenplay into a structured creative blueprint, helping a writer organise characters, scenes, dialogue, actions and shot ideas.
+## What it does
 
-## Current features
+- Breaks a story into scenes, dialogue and actions using Google Gemini.
+- Extracts characters and lets you add, edit or remove them.
+- Suggests shots, camera angles and movements.
+- Gives you a workspace to edit the breakdown yourself.
+- Supports email accounts and guest sign-in.
 
-- Email sign-in, registration and anonymous guest sessions with Supabase.
-- Gemini-powered story analysis.
-- Character extraction, plus the ability to add, edit and remove characters.
-- Scene-by-scene story breakdown, including dialogue and actions.
-- Editable scene details and shot suggestions, including shot type, camera angle and movement.
-- Browser-based workspace for reviewing the generated breakdown.
-
-## Technology
+## Built with
 
 - **Frontend:** HTML, CSS, JavaScript
-- **Backend:** Python, FastAPI
+- **Backend:** Python, FastAPI, SlowAPI
 - **AI:** Google Gemini API
-- **Authentication:** Supabase
-- **Deployment:** Vercel (frontend) and Render (backend)
+- **Auth & security:** Supabase Auth and JWT verification, Cloudflare Turnstile, regex-based PII redaction
+- **Hosting:** Vercel and Render
 
-## Project structure
+## Running locally
 
-The application code is in the `DirectorAI/` folder:
+The app lives in `DirectorAI/`. Install Python 3.10+, then:
 
-```text
-DirectorAI/
-├── Frontend/
-│   ├── index.html
-│   ├── login.html
-│   ├── workspace.html
-│   ├── css/
-│   └── js/
-└── backend/
-    ├── main.py
-    └── requirements.txt
+```bash
+cd DirectorAI/backend
+pip install -r requirements.txt
 ```
 
-## Run locally
+Add `GEMINI_API_KEY`, `SUPABASE_URL` and `SUPABASE_ANON_KEY` to `backend/.env`, then run:
 
-1. Install Python 3.10 or newer.
-2. In `DirectorAI/backend`, create and activate a virtual environment.
-3. Install dependencies with `pip install -r requirements.txt`.
-4. Create `.env` in `DirectorAI/backend` and add `GEMINI_API_KEY`, `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-5. Start the API from that folder:
+```bash
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
 
-   ```bash
-   uvicorn main:app --reload --host 127.0.0.1 --port 8000
-   ```
+Configure the Supabase URL and publishable key in `Frontend/js/supabase-config.js`, serve the frontend with a local web server, and open `index.html`. Configure Turnstile for your local hostname if you want to test protected sign-up or guest access.
 
-6. Serve the `DirectorAI/Frontend` folder with a local web server and open its `index.html` entry point.
-7. Configure the Supabase project URL and publishable key in `Frontend/js/supabase-config.js`.
+## Security
 
-## Scope and limitations
+Stories are checked for common personal identifiers before being sent to Gemini. This is basic pattern-based redaction, not a guarantee that all sensitive data will be caught. The analysis endpoint verifies Supabase tokens and limits requests to 4 per minute per client IP. The default rate-limit store is per process, not shared across multiple instances.
 
-DirectorAI is a story-development and screenplay-planning prototype. It does **not** currently generate finished video, 3D scenes or rendered animation. AI-generated story breakdowns may need human review and editing.
-
-## Security notes
-
-- Keep the Gemini API key in the backend environment, never in frontend code or Git.
-- The browser uses a Supabase publishable key; configure Supabase access policies appropriately.
-- The analysis API verifies Supabase bearer tokens server-side and accepts anonymous Supabase guest sessions. Enable anonymous sign-ins in Supabase Authentication; configure CAPTCHA for public guest access.
-- The backend redacts email addresses, Indian phone numbers, Aadhaar-shaped numbers and PAN-shaped identifiers before sending stories to Gemini. This is limited pattern-based redaction, not comprehensive DLP; avoid entering real sensitive information.
-- SlowAPI limits analysis to 4 requests per minute per client IP. The default in-memory store is per process; configure trusted proxy IP handling and shared Redis-backed limits for multi-instance production deployments.
-
-## Deployment
-
-- Frontend: Vercel
-- Backend: Render
-- The frontend API URL is configured in `Frontend/js/app.js`.
+DirectorAI is a work in progress. AI-generated breakdowns are a starting point, not a finished shooting script.
