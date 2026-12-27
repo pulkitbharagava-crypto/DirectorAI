@@ -37,11 +37,14 @@
       </div>
       <button type="submit" id="submitButton">Sign in</button>
     </form>
+    <button id="guestButton" type="button">Continue as guest</button>
     <button id="forgotPassword" class="forgot" type="button">Forgot password?</button>
     <p id="authMessage" role="status" aria-live="polite"></p>
   </div>
 </div>
 <script>
+const guestButton=document.getElementById("guestButton");
+guestButton.addEventListener("click",async()=>{guestButton.disabled=true;showMessage("Starting guest session...");try{await window.loginGuest();window.location.replace("workspace.html");}catch(error){showMessage(error.message,"error");guestButton.disabled=false;}});
 const loginTab=document.getElementById("loginTab");
 const registerTab=document.getElementById("registerTab");
 const authForm=document.getElementById("authForm");
