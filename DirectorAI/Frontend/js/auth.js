@@ -17,6 +17,11 @@ if (!client) {
     if (error) throw error;
     return data;
   };
+  window.loginGuest = async () => {
+    const { data, error } = await client.auth.signInAnonymously();
+    if (error) throw error;
+    return data;
+  };
   window.loginUser = async (email, password) => {
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) throw error;
@@ -26,6 +31,12 @@ if (!client) {
     const { error } = await client.auth.signOut();
     if (error) throw error;
     window.location.replace("login.html");
+  };
+  window.getAccessToken = async () => {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (!data.session?.access_token) throw new Error('Session expired. Please sign in again.');
+    return data.session.access_token;
   };
   window.getCurrentUser = async () => {
     const { data, error } = await client.auth.getUser();
